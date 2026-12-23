@@ -5,6 +5,7 @@ const spot = find('.spot'), rock = find('.lamp'), far = find('.far');
 const beam = find('.beam'), beamTurn = find('.beam .turn'), cone = find('.cone');
 const riders = root.querySelectorAll('.rider'), rings = root.querySelectorAll('.rg');
 const ropeBody = find('.rope rect[data-r=rope]');
+const tether = find('#tetherline'), walls = root.querySelectorAll('.wall');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const phoneWidth = matchMedia('(max-width: 900px)');
 const DEG = 180 / Math.PI, TAU = Math.PI * 2;
@@ -72,6 +73,14 @@ function measure(box) {
   });
 }
 
+// Phones: each kit rope runs through its carabiner to the rock at the right edge.
+// 112px is the text column's left edge; the carabiner is drawn at 44/48 scale.
+function hangKit(W) {
+  const x = (W - 112) * 48 / 44, l = x - 34;
+  tether.setAttribute('d', 'M-57 -20C-42 4 -8 10 22 5C' + (22 + l * 0.4) + ' 14 ' + (22 + l * 0.75) + ' 6 ' + (x - 12) + ' -12');
+  walls.forEach((n) => n.setAttribute('transform', 'translate(' + x + ' -14)'));
+}
+
 function step(now) {
   raf = 0;
   const box = root.getBoundingClientRect();
@@ -83,7 +92,10 @@ function step(now) {
   if (!calm) time += dt;
 
   // the chambers only move when the page is resized
-  if (size !== (size = H + 'x' + W + 'x' + vh)) rooms = measure(box);
+  if (size !== (size = H + 'x' + W + 'x' + vh)) {
+    rooms = measure(box);
+    if (phone) hangKit(W);
+  }
   const seaRoom = rooms.at(-1), ringY = seaRoom.top + (phone ? 24 : 44);
   const start = 668, end = ringY - 112 * k, unit = 0.45 * k;
   ropeBody.setAttribute('height', (ringY - 494) / unit);

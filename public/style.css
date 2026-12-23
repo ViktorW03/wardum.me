@@ -91,10 +91,18 @@ a:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .straps{position:absolute;bottom:calc(100% - 4px);left:0;width:100%;height:300px}
 .screen{display:block;width:100%;height:450px;object-fit:cover;object-position:left top;box-sizing:border-box;border:8px solid #000;outline:3px solid var(--blue)}
 
-.tape{height:7px;background:repeating-linear-gradient(115deg,var(--lime) 0 6px,#000 6px 8.5px)}
-.kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 190px repeat(2,minmax(0,1fr));gap:0 24px}
+.s-kit .c{container-type:inline-size}
+.kit{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 190px repeat(2,minmax(0,1fr));gap:0 24px}
 .kit>div{display:flex;flex-direction:column;gap:14px}
-.kit svg{display:block;width:44px;height:72px;margin-top:-14px}
+/* --d: how far the line has sagged where each carabiner hangs, as a share of its width */
+.kit div svg{--d:1.54cqw;position:relative;display:block;width:44px;height:72px;overflow:visible;margin:calc(var(--d) - 13px) 0 calc(4.6cqw - var(--d))}
+.kit div:nth-of-type(2) svg{--d:4.58cqw}
+.kit div:nth-of-type(4) svg{--d:3.24cqw}
+.kit div:nth-of-type(5) svg{--d:4.34cqw}
+.line{position:absolute;left:0;top:0;width:100%;overflow:visible}
+.cord{fill:none;stroke:#000;stroke-width:10}
+.cord use{stroke:url(#cordTwist);stroke-width:6.5}
+.tether{display:none}
 .kit p{white-space:pre-line;line-height:1.7}
 
 /* The sea */
@@ -160,7 +168,9 @@ a:focus-visible{outline:3px solid #fff;outline-offset:4px}
   .gl{left:calc(100% - 1600px);opacity:.4;animation:none}
   .flip{transform:scaleX(-1)}
   .kit{grid-template-columns:1fr;gap:36px}
-  .kit>.gap,.deskonly{display:none}
+  .kit>.gap,.line,.deskonly{display:none}
+  .kit div:nth-of-type(n) svg{margin:0}
+  .tether{display:inline}
   .name{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 12px 0 112px;font-size:27vw;line-height:.79}
   .hero{height:1060px}
   .under{display:flex;flex-direction:column;gap:28px;left:104px;padding:0 20px 60px 12px;background:linear-gradient(var(--night) 82%,rgba(2,0,8,0))}
