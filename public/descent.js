@@ -69,7 +69,8 @@ function pose(depth, aim, side, on) {
 function measure(box) {
   return [...root.querySelectorAll('.ch')].map((n) => {
     const r = n.getBoundingClientRect(), { side, kx, ky, sea } = n.dataset;
-    return { n, top: r.top - box.top, h: r.height, side: +side || 0, kx: +kx || 0, ky: +ky || 0, sea: !!sea };
+    return { n, top: r.top - box.top, h: r.height, side: +side || 0, kx: +kx || 0, ky: +ky || 0, sea: !!sea,
+      items: [...n.querySelectorAll('.c')].map((c) => ({ c, top: c.getBoundingClientRect().top - box.top })) };
   });
 }
 
@@ -136,10 +137,13 @@ function step(now) {
   facing = side;
   aimNow = aimNow === null ? aim : aimNow + (aim - aimNow) * ease(6);
 
-  // light the chambers the robot or its lamp has reached
+  // each block fades in once its top is just on screen; its chamber lights with the first one
+  // or when the lamp is pointed at it, and the sea waits for the robot
   for (const t of rooms) {
+    let seen = false;
+    for (const i of t.items) if (s + vh * 0.92 > i.top) { i.c.classList.remove('wait'); seen = true; }
     if (!t.n.classList.contains('off')) continue;
-    let hit = t.sea ? y > end - 40 : y > t.top + Math.min(t.h * 0.2, 170);
+    let hit = t.sea ? y > end - 40 : seen;
     if (!hit && hot && on > 0.5 && t.kx && (phone || t.side === side)) {
       const cy = t.top + t.ky;
       hit = Math.abs(angleTo(t) - aimNow) < 9 && cy > s && cy < s + vh;
@@ -175,8 +179,12 @@ function kick() { raf ||= requestAnimationFrame(step); }
 
 root.classList.add('live');
 root.querySelectorAll('.ch').forEach((n) => n.classList.add('off'));
-// keyboard focus lights a chamber, so a focused link is never hidden
-root.addEventListener('focusin', (e) => e.target.closest('.ch')?.classList.remove('off'));
+root.querySelectorAll('.ch .c').forEach((c) => c.classList.add('wait'));
+// keyboard focus shows its block and lights the chamber, so a focused link is never hidden
+root.addEventListener('focusin', (e) => {
+  e.target.closest('.ch')?.classList.remove('off');
+  e.target.closest('.c')?.classList.remove('wait');
+});
 addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') pointer = { x: e.clientX, y: e.clientY, at: performance.now() }; }, { passive: true });
 addEventListener('scroll', kick, { passive: true });
 addEventListener('resize', kick);
